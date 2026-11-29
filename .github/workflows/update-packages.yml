@@ -48,7 +48,11 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Install nix-update
-        run: nix profile install nixpkgs#nix-update
+        # nixos-unstable still ships 1.16.0. That release takes the store path
+        # from `nix flake metadata`, and Nix 2.35 reports the path without
+        # copying the flake, so getFlake cannot open it. 1.17.0 prefetches
+        # the flake, which writes the path. Pin the tag until nixpkgs catches up.
+        run: nix profile install github:Mic92/nix-update/v1.17.0
 
       - name: Configure git
         run: |
