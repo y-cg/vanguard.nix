@@ -20,6 +20,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   cargoHash = "sha256-EAu73ThGyW/nh7WHPvNtS/b72OYFRmwfiU0DMRp3Wcg=";
 
+  # Upstream MSRV is ahead of nixpkgs rustc; the crate still builds on our toolchain.
+  postPatch = ''
+    find . -name Cargo.toml -print0 | xargs -0 sed -i 's/rust-version = "1.99.0"/rust-version = "1.95.0"/g'
+  '';
+
   nativeBuildInputs = [ installShellFiles ];
 
   postInstall = ''
