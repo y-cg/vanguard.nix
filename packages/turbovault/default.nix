@@ -9,16 +9,16 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "turbovault";
-  version = "4.1.0";
+  version = "4.2.0";
 
   src = fetchFromGitHub {
     owner = "Epistates";
     repo = "turbovault";
     rev = "v${version}";
-    hash = "sha256-qm7qpwh5Ixre2MuoNXUuiiepv9mzzM8szpcdhTF0A0M=";
+    hash = "sha256-j/aRwZXrp8qhAwiBVOeToLcGrkOHW8RGm7onrDNh0Hk=";
   };
 
-  cargoHash = "sha256-ikRxiMDdV+vRWpA/c7jgpGoPtzNtfHJPPK3zjbEVep4=";
+  cargoHash = "sha256-KdOlc0OGlpjT6dr+AVjx3W1+MjDS3qQqP/3Sjg4QQO8=";
 
   nativeBuildInputs = [ pkg-config ];
 
