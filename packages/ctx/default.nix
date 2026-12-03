@@ -10,17 +10,17 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "ctx";
-  version = "2.5.0";
+  version = "2.6.0";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "ctxrs";
     repo = "ctx";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-aCb+6mhCtXNMWLBItRCwgoXjzHdLxN8nyNAvsFLMZCs=";
+    hash = "sha256-Ocafm76dgHwIsvihdPiOXtNdp8bQeI4MjzQc1ysKceM=";
   };
 
-  cargoHash = "sha256-Z+7MAzAT9uwkB9bfm0SNUJGcLZ6UHUU4kMMatDXwNIg=";
+  cargoHash = "sha256-4gy2gT1aLw/+l5B3dGlbDb5axALHhHEGq5E88+1fT6c=";
 
   cargoBuildFlags = [
     "-p"
