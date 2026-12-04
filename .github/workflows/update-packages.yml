@@ -88,8 +88,9 @@ jobs:
         uses: peter-evans/create-pull-request@v8
         with:
           branch: update/${{ matrix.package }}
-          commit-message: chore(${{ matrix.package }}): update package
-          title: chore(${{ matrix.package }}): update package
+          # An unquoted colon is a YAML syntax error and fails the workflow file.
+          commit-message: "chore(${{ matrix.package }}): update package"
+          title: "chore(${{ matrix.package }}): update package"
           body: |
             Automated update of `${{ matrix.package }}` by [nix-update](https://github.com/Mic92/nix-update).
           labels: |
