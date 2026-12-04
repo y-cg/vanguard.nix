@@ -6,6 +6,9 @@
 # The upstream flake ships a static (musl) cross-compile path; we deliberately
 # omit it here because the user only needs a native build and the cross
 # infra adds a lot of failure surface on darwin.
+#
+# The opam solver imports a derivation. lib/default.nix lists "forester" in
+# ifdPackages so the update and CI planners do not evaluate this file.
 
 {
   pkgs,

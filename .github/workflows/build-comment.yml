@@ -72,8 +72,13 @@ jobs:
         env:
           PKG: ${{ steps.parse.outputs.package }}
         run: |
-          if ! err=$(scripts/ci-plan.sh \
-            --event workflow_dispatch --packages "$PKG" 2>&1 >/dev/null); then
+          if ! err=$(nix eval --raw --impure --option allow-import-from-derivation false \
+            .#lib.ciPlan --apply 'f: builtins.toJSON (f {
+              event = "workflow_dispatch";
+              filesJson = "";
+              packages = builtins.getEnv "PKG";
+              base = "";
+            })' 2>&1 >/dev/null); then
             gh pr comment "$PR" --repo "$REPO" \
               --body "Unknown package \`$PKG\`: $err"
             exit 1

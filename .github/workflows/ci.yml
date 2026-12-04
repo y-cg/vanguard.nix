@@ -1,6 +1,7 @@
 name: CI
 
-# plan   scripts/ci-plan.sh selects packages whose own directory changed
+# plan   dorny/paths-filter lists changed paths; nix eval .#lib.ciPlan
+#        keeps packages whose own directory changed and reads passthru.ciCache
 # build  one job per (package, system), on the platform's native runner
 # gate   ci-success, the only required check; accepts "nothing to build"
 # link   manual runs started from a pull request comment link this run on that pull request
@@ -34,6 +35,10 @@ jobs:
   plan:
     name: Plan builds
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # dorny/paths-filter reads the pull request file list.
+      pull-requests: read
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
@@ -41,22 +46,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          # The plan diffs base...head, so it needs the base commit's history.
+          # paths-filter diffs the push against github.event.before.
           fetch-depth: 0
 
       - name: Install tools
         uses: ./.github/actions/setup
+
+      # Community path filter. On a pull request this is the PR file list.
+      # On a push, base is the commit that was replaced. A brand-new branch
+      # sets before to an all-zero SHA; skip the filter and plan nothing.
+      - name: Detect changed package files
+        id: changes
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
+        uses: dorny/paths-filter@v3
+        with:
+          list-files: json
+          base: ${{ github.event.before }}
+          filters: |
+            packages:
+              - 'packages/**'
 
       - name: Select packages
         id: plan
         env:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
-          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          FILES: ${{ steps.changes.outputs.packages_files }}
           PACKAGES: ${{ github.event.inputs.packages }}
         run: |
-          matrix=$(scripts/ci-plan.sh \
-            --event "$EVENT" --base "$BASE" --head "$HEAD" --packages "$PACKAGES")
+          matrix=$(nix eval --raw --impure --option allow-import-from-derivation false \
+            .#lib.ciPlan --apply 'f: builtins.toJSON (f {
+              event = builtins.getEnv "EVENT";
+              filesJson = builtins.getEnv "FILES";
+              packages = builtins.getEnv "PACKAGES";
+              base = builtins.getEnv "BASE";
+            })')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "count=$(jq '.include | length' <<< "$matrix")" >> "$GITHUB_OUTPUT"
 

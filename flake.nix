@@ -33,5 +33,11 @@
           opamNixLib = opam-nix.lib.${system};
         };
       }
-    );
+    )
+    // {
+      lib = import ./lib {
+        inherit self;
+        inherit (nixpkgs) lib;
+      };
+    };
 }

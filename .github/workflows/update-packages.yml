@@ -1,9 +1,10 @@
 name: Update packages
 
 # One job per package, each from a fresh checkout, opening one pull request.
-# The daily schedule updates every package that defines passthru.updateScript.
-# A named dispatch updates that package: its updateScript when it has one,
-# otherwise nix-update --version=unstable (jj-ryu).
+# nix eval .#lib.updatePlan lists every package that defines
+# passthru.updateScript. A named dispatch updates that package: its
+# updateScript when it has one, otherwise nix-update --version=unstable
+# (jj-ryu). peter-evans/create-pull-request commits and opens the PR.
 
 on:
   schedule:
@@ -42,7 +43,10 @@ jobs:
         env:
           PACKAGE: ${{ inputs.package }}
         run: |
-          matrix=$(scripts/update-plan.sh --package "$PACKAGE")
+          matrix=$(nix eval --raw --impure --option allow-import-from-derivation false \
+            .#lib.updatePlan --apply 'f: builtins.toJSON (f {
+              package = builtins.getEnv "PACKAGE";
+            })')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   update:
@@ -53,10 +57,8 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
-      DRY_RUN: ${{ inputs.dry_run == true }}
       # nix-update's update scripts still import <nixpkgs>.
       NIX_PATH: nixpkgs=flake:nixpkgs
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -64,62 +66,34 @@ jobs:
       - name: Install tools
         uses: ./.github/actions/setup
 
-      - name: Install nix-update
-        # nixos-unstable still ships 1.16.0. That release takes the store path
-        # from `nix flake metadata`, and Nix 2.35 reports the path without
-        # copying the flake, so getFlake cannot open it. 1.17.0 prefetches
-        # the flake, which writes the path. Pin the tag until nixpkgs catches up.
-        run: nix profile install github:Mic92/nix-update/v1.17.0
-
-      - name: Configure git
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
       - name: Update package
+        # nixos-unstable still ships nix-update 1.16.0. That release takes the
+        # store path from `nix flake metadata`, and Nix 2.35 reports the path
+        # without copying the flake, so getFlake cannot open it. 1.17.0
+        # prefetches the flake, which writes the path. Pin the tag until
+        # nixpkgs catches up.
         env:
           PKG: ${{ matrix.package }}
-          MODE: ${{ matrix.mode }}
+        run: nix run github:Mic92/nix-update/v1.17.0 -- --flake "${{ matrix.args }}" "$PKG"
+
+      - name: Show the diff
+        if: inputs.dry_run
         run: |
-          set -euo pipefail
-          if [ "$MODE" = "unstable" ]; then
-            nix-update --flake --version=unstable "$PKG"
-          else
-            nix-update --flake --use-update-script "$PKG"
-          fi
+          git status --porcelain
+          git diff --stat
+          git diff
 
-          if [ -z "$(git status --porcelain)" ]; then
-            echo "$PKG: already up to date"
-            exit 0
-          fi
-
-          if [ "$DRY_RUN" = "true" ]; then
-            echo "$PKG: changed (dry run, not published)"
-            git status --porcelain
-            git diff --stat
-            git diff
-            exit 0
-          fi
-
-          branch="update/$PKG"
-          title="chore($PKG): update package"
-          body='Automated update of `'"$PKG"'` by [nix-update](https://github.com/Mic92/nix-update).'
-
-          git switch --force-create "$branch"
-          git add --all
-          git commit --message "$title"
-          git push --force origin "$branch"
-
-          open=$(gh pr list --head "$branch" --repo "$GITHUB_REPOSITORY" --state open --json number)
-          if [ "$(jq 'length' <<<"$open")" != "0" ]; then
-            echo "$PKG: refreshed open pull request"
-            exit 0
-          fi
-
-          gh pr create \
-            --repo "$GITHUB_REPOSITORY" \
-            --head "$branch" \
-            --title "$title" \
-            --body "$body" \
-            --label automated \
-            --label dependencies
+      - name: Open pull request
+        if: ${{ !inputs.dry_run }}
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: update/${{ matrix.package }}
+          commit-message: chore(${{ matrix.package }}): update package
+          title: chore(${{ matrix.package }}): update package
+          body: |
+            Automated update of `${{ matrix.package }}` by [nix-update](https://github.com/Mic92/nix-update).
+          labels: |
+            automated
+            dependencies
+          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+          committer: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
