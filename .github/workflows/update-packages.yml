@@ -1,12 +1,9 @@
 name: Update packages
 
-# One job, no matrix: updates run one after another and open one pull request
-# per package. Building the pull request is CI's job, not this workflow's.
-# How each package is updated is defined in package-policy.toml and run by
-# `scripts/ci.py update-all`.
-#
-#   schedule           every stable-track package
-#   workflow_dispatch  every package on the chosen track (dry_run publishes nothing)
+# One job per package, each from a fresh checkout, opening one pull request.
+# The daily schedule updates every package that defines passthru.updateScript.
+# A named dispatch updates that package: its updateScript when it has one,
+# otherwise nix-update --version=unstable (jj-ryu).
 
 on:
   schedule:
@@ -18,24 +15,44 @@ on:
         description: Run updates without pushing or opening pull requests
         type: boolean
         default: false
-      version:
-        description: Release track to update
-        type: choice
-        options:
-          - stable
-          - unstable
-        default: stable
+      package:
+        description: Package to update (empty updates every package with an updateScript)
+        type: string
+        default: ""
 
 permissions:
   contents: write
   pull-requests: write
 
 jobs:
-  update:
-    name: Update packages (${{ inputs.version || 'stable' }})
+  plan:
+    name: Plan updates
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        uses: ./.github/actions/setup
+
+      - name: Select packages
+        id: plan
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          matrix=$(scripts/update-plan.sh --package "$PACKAGE")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  update:
+    name: ${{ matrix.package }}
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
-      TRACK: ${{ inputs.version || 'stable' }}
       DRY_RUN: ${{ inputs.dry_run == true }}
       # nix-update's update scripts still import <nixpkgs>.
       NIX_PATH: nixpkgs=flake:nixpkgs
@@ -59,8 +76,50 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Update packages
+      - name: Update package
+        env:
+          PKG: ${{ matrix.package }}
+          MODE: ${{ matrix.mode }}
         run: |
-          args=(--track "$TRACK")
-          if [ "$DRY_RUN" = true ]; then args+=(--dry-run); fi
-          uv run --project scripts scripts/ci.py update-all "${args[@]}"
+          set -euo pipefail
+          if [ "$MODE" = "unstable" ]; then
+            nix-update --flake --version=unstable "$PKG"
+          else
+            nix-update --flake --use-update-script "$PKG"
+          fi
+
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "$PKG: already up to date"
+            exit 0
+          fi
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "$PKG: changed (dry run, not published)"
+            git status --porcelain
+            git diff --stat
+            git diff
+            exit 0
+          fi
+
+          branch="update/$PKG"
+          title="chore($PKG): update package"
+          body='Automated update of `'"$PKG"'` by [nix-update](https://github.com/Mic92/nix-update).'
+
+          git switch --force-create "$branch"
+          git add --all
+          git commit --message "$title"
+          git push --force origin "$branch"
+
+          open=$(gh pr list --head "$branch" --repo "$GITHUB_REPOSITORY" --state open --json number)
+          if [ "$(jq 'length' <<<"$open")" != "0" ]; then
+            echo "$PKG: refreshed open pull request"
+            exit 0
+          fi
+
+          gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --head "$branch" \
+            --title "$title" \
+            --body "$body" \
+            --label automated \
+            --label dependencies

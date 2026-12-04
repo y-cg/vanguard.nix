@@ -9,7 +9,6 @@
 {
   # https://devenv.sh/packages/
   packages = with pkgs; [
-    uv
     nix-update
   ];
 

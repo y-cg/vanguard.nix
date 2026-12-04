@@ -1,5 +1,5 @@
 name: Setup
-description: Install Nix and uv, and optionally register the Attic cache.
+description: Install Nix, and optionally register the Attic cache.
 
 inputs:
   attic:
@@ -24,9 +24,6 @@ runs:
   steps:
     - name: Install Nix
       uses: cachix/install-nix-action@v31
-
-    - name: Install uv
-      uses: astral-sh/setup-uv@v6
 
     - name: Register Attic cache
       if: inputs.attic == 'true'

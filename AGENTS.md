@@ -28,13 +28,12 @@ Do **not** use `systemctl restart nix-daemon` in this environment; it is offline
 
 See `.github/workflows/ci.yml` for the canonical CI loop.
 
-- **Enter dev shell:** `devenv shell` (from repo root)
+- **Enter dev shell:** `devenv shell` (from repo root; includes `nix-update`)
 - **List package names:** `nix eval --json .#packages.x86_64-linux --apply builtins.attrNames`
-- **CI tooling:** `scripts/ci.py` (Python, deps in `scripts/pyproject.toml`, locked in `scripts/uv.lock`). Run with `uv run --project scripts scripts/ci.py --help`.
-- **Package policy** (cache push, update strategy, release track): `package-policy.toml`, read only by `scripts/ci.py`
+- **CI plan:** `scripts/ci-plan.sh --event pull_request --base <rev> --head <rev>` prints the build matrix for packages whose `packages/<name>/` path changed. `scripts/ci-plan.sh --event workflow_dispatch --packages <name>[,<name>...]` lists jobs for exactly those packages. Build one with `nix build ".#packages.<system>.<name>"`. To run CI for one package on a pull request, comment `build <package>` on it; CI replies with a link to the run.
+- **Updates:** packages with `passthru.updateScript` are bumped daily by `.github/workflows/update-packages.yml` (`scripts/update-plan.sh` lists them). A named dispatch of a package with no updateScript runs `nix-update --flake --version=unstable`. `origin` and `antigravity-acp` set `passthru.ciCache = "skip"`.
 - **Build one package:** `nix build .#<name>` then run `./result/bin/<program>`
 - **Format Nix:** `devenv shell -- nixfmt --check flake.nix devenv.nix packages/` (or `nix shell nixpkgs#nixfmt-rfc-style -c nixfmt --check …`)
-- **CI-equivalent builds:** `uv run --project scripts scripts/ci.py build-matrix --event workflow_dispatch --packages <name>[,<name>...]` lists the (package, system) jobs for the named packages; build any of them with `nix build ".#packages.<system>.<name>"`. To run CI for one package on a pull request, comment `build <package>` on it; CI replies with a link to the run.
 
 ### Cachix / substituters
 

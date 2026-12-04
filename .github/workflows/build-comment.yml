@@ -72,7 +72,7 @@ jobs:
         env:
           PKG: ${{ steps.parse.outputs.package }}
         run: |
-          if ! err=$(uv run --project scripts scripts/ci.py build-matrix \
+          if ! err=$(scripts/ci-plan.sh \
             --event workflow_dispatch --packages "$PKG" 2>&1 >/dev/null); then
             gh pr comment "$PR" --repo "$REPO" \
               --body "Unknown package \`$PKG\`: $err"

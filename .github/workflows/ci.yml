@@ -1,11 +1,11 @@
 name: CI
 
-# plan   asks scripts/ci.py which packages this change touches
+# plan   scripts/ci-plan.sh selects packages whose own directory changed
 # build  one job per (package, system), on the platform's native runner
 # gate   ci-success, the only required check; accepts "nothing to build"
 # link   manual runs started from a pull request comment link this run on that pull request
 #
-# Each built package is pushed to Attic unless package-policy.toml says cache = "skip".
+# Each built package is pushed to Attic unless passthru.ciCache is "skip".
 
 on:
   push:
@@ -55,7 +55,7 @@ jobs:
           HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           PACKAGES: ${{ github.event.inputs.packages }}
         run: |
-          matrix=$(uv run --project scripts scripts/ci.py build-matrix \
+          matrix=$(scripts/ci-plan.sh \
             --event "$EVENT" --base "$BASE" --head "$HEAD" --packages "$PACKAGES")
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "count=$(jq '.include | length' <<< "$matrix")" >> "$GITHUB_OUTPUT"
