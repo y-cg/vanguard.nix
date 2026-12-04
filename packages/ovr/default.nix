@@ -2,6 +2,7 @@
   lib,
   buildGoModule,
   fetchFromGitHub,
+  nix-update-script,
 }:
 
 buildGoModule (finalAttrs: {
@@ -18,6 +19,8 @@ buildGoModule (finalAttrs: {
   vendorHash = "sha256-xMgvSB/ZQGXqjiUsWF5086/GGs2eQ29hdbowb2cvXXI=";
 
   subPackages = [ "cmd/ovr" ];
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Deep-merge TOML, JSON, and YAML config files; later files override earlier ones";

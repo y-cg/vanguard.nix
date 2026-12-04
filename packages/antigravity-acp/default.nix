@@ -81,6 +81,9 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   passthru = {
+    # Proprietary multi-hundred-megabyte archives: CI builds them and skips the Attic push.
+    ciCache = "skip";
+
     sources = lib.mapAttrs (_: source: fetchurl source) release.sources;
 
     updateScript = writeShellScript "update-antigravity-acp" ''

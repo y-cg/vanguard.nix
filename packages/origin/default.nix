@@ -55,6 +55,9 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   passthru = {
+    # Large unfree archives: CI builds them and skips the Attic push.
+    ciCache = "skip";
+
     # Artifacts retain the legacy co/ prefix even though the public CLI is
     # named origin. fetchurl keeps every downloaded archive content-addressed.
     sources = lib.mapAttrs (_: source: fetchurl source) release.sources;

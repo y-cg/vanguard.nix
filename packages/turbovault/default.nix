@@ -2,6 +2,7 @@
   lib,
   rustPlatform,
   fetchFromGitHub,
+  nix-update-script,
   pkg-config,
   openssl,
   stdenv,
@@ -31,6 +32,8 @@ rustPlatform.buildRustPackage rec {
   buildFeatures = [ "full" ];
 
   doCheck = false;
+
+  passthru.updateScript = nix-update-script { };
 
   meta = with lib; {
     description = "LLM-optimized Obsidian vault MCP server with advanced editing, search, and graph analysis";

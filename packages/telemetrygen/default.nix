@@ -2,6 +2,7 @@
   lib,
   buildGoModule,
   fetchFromGitHub,
+  nix-update-script,
 }:
 
 buildGoModule (finalAttrs: {
@@ -24,6 +25,8 @@ buildGoModule (finalAttrs: {
   env.CGO_ENABLED = "0";
 
   doCheck = false;
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Telemetry generator for OpenTelemetry (traces, metrics, and logs)";

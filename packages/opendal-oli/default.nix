@@ -2,7 +2,6 @@
   lib,
   rustPlatform,
   fetchFromGitHub,
-  nix-update-script,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -10,6 +9,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   version = "0.41.23";
   __structuredAttrs = true;
 
+  # rev is a raw commit while version is semver, so the revision is bumped by hand.
   src = fetchFromGitHub {
     owner = "apache";
     repo = "opendal-oli";
@@ -20,8 +20,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoHash = "sha256-58pYGU1XwP3AsEugeXuqPmPuXGXSwVz/Aq7KaKAfNtQ=";
 
   doCheck = false;
-
-  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "OpenDAL command line interface for manipulating data across storage services";

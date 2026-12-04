@@ -2,6 +2,7 @@
   lib,
   python3Packages,
   fetchFromGitHub,
+  nix-update-script,
 }:
 
 python3Packages.buildPythonApplication (finalAttrs: {
@@ -24,6 +25,8 @@ python3Packages.buildPythonApplication (finalAttrs: {
   build-system = with python3Packages; [ uv-build ];
 
   doCheck = false;
+
+  passthru.updateScript = nix-update-script { };
 
   meta = with lib; {
     description = "Learn Vim from your terminal with spaced repetition";

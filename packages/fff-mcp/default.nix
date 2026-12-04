@@ -55,9 +55,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     find "$out/bin" -mindepth 1 -maxdepth 1 -type f ! -name fff-mcp -delete
   '';
 
-  # Nightly GitHub prereleases crowd out releases.atom. The update workflow
-  # passes --use-github-releases for this package (see package-policy.toml).
-  passthru.updateScript = nix-update-script { };
+  # Nightly GitHub prereleases crowd out releases.atom.
+  passthru.updateScript = nix-update-script {
+    extraArgs = [ "--use-github-releases" ];
+  };
 
   meta = {
     description = "Fast file search toolkit for AI agents (MCP server)";

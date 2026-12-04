@@ -3,6 +3,7 @@
   pkgs,
   rustPlatform,
   fetchFromGitHub,
+  nix-update-script,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -37,6 +38,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
             --fish <(${models} completions fish) \
             --zsh <(${models} completions zsh)
     '';
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "TUI and CLI for browsing AI models, benchmarks, and coding agents";

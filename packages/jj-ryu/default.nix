@@ -12,6 +12,7 @@
 
 rustPlatform.buildRustPackage rec {
   pname = "jj-ryu";
+  # Bumped on demand with `nix-update --flake --version=unstable`.
   version = "0.0.1-alpha.12";
 
   src = fetchFromGitHub {

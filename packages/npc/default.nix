@@ -3,6 +3,7 @@
   pkgs,
   rustPlatform,
   fetchFromGitHub,
+  nix-update-script,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -23,6 +24,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     NIX_BIN = "${pkgs.nix}/bin/nix";
     NPC_REV = "03bd2e6bc857898f51a855999e2d93da18536a53";
   };
+
+  passthru.updateScript = nix-update-script { };
 
   meta = {
     description = "Nixpkgs channel history CLI";

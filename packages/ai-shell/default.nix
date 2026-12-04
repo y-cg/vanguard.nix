@@ -2,6 +2,7 @@
   buildNpmPackage,
   fetchFromGitHub,
   lib,
+  nix-update-script,
 }:
 let
   version = "1.0.12";
@@ -18,6 +19,8 @@ buildNpmPackage {
   };
 
   npmDepsHash = "sha256-NJHWm0iihZuTig22Amh2gI1uDEGmREQtSS+9tdr6AFk=";
+
+  passthru.updateScript = nix-update-script { };
 
   meta = with lib; {
     description = "CLI that converts natural language to shell commands";
