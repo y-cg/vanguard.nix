@@ -1,21 +1,21 @@
 {
   "sources": {
     "aarch64-darwin": {
-      "hash": "sha256-vBNSxX69sZtdAKf6rDLzpuXGBN2hEWAFvKybM7nJ2Ik=",
-      "url": "https://downloads.cursor.com/co/2026.11.30-17-55-23-60289cd/darwin-arm64/co.tar.gz"
+      "hash": "sha256-CLctT5mXMpVFfvxacXCcqc0fsxbWMd3gjKzcTuPRosg=",
+      "url": "https://downloads.cursor.com/co/2026.12.10-14-21-52-3332ebe/darwin-arm64/co.tar.gz"
     },
     "aarch64-linux": {
-      "hash": "sha256-i666zwFt3rPP6s0op9Adzj7q+awhYpOdmM+lpK0CxQ8=",
-      "url": "https://downloads.cursor.com/co/2026.11.30-17-55-23-60289cd/linux-arm64/co.tar.gz"
+      "hash": "sha256-Hnjlnq9jipx0yV76dBqsn2yT7VTPznv/h28EaTbcor8=",
+      "url": "https://downloads.cursor.com/co/2026.12.10-14-21-52-3332ebe/linux-arm64/co.tar.gz"
     },
     "x86_64-darwin": {
-      "hash": "sha256-Z5MKvmsohff/eyYhROurmea6ekvmvXoo7F4YxMGLiV8=",
-      "url": "https://downloads.cursor.com/co/2026.11.30-17-55-23-60289cd/darwin-x64/co.tar.gz"
+      "hash": "sha256-ngZG9acpRjTqCz+d+5OCR8MVVBwetEYqJjT8pkp4KpQ=",
+      "url": "https://downloads.cursor.com/co/2026.12.10-14-21-52-3332ebe/darwin-x64/co.tar.gz"
     },
     "x86_64-linux": {
-      "hash": "sha256-WZX7vO93ExyUn7wnDkuEuJhiT0PsVcn+Y05psdeONL8=",
-      "url": "https://downloads.cursor.com/co/2026.11.30-17-55-23-60289cd/linux-x64/co.tar.gz"
+      "hash": "sha256-RgQAIpXsBF316HlwPJMwq5+Mv6ams8GgUGM0+zDlUdI=",
+      "url": "https://downloads.cursor.com/co/2026.12.10-14-21-52-3332ebe/linux-x64/co.tar.gz"
     }
   },
-  "version": "2026.11.30-17-55-23-60289cd"
+  "version": "2026.12.10-14-21-52-3332ebe"
 }
