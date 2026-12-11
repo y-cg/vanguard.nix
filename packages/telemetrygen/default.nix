@@ -6,16 +6,16 @@
 
 buildGoModule (finalAttrs: {
   pname = "telemetrygen";
-  version = "0.166.0";
+  version = "0.167.0";
 
   src = fetchFromGitHub {
     owner = "open-telemetry";
     repo = "opentelemetry-collector-contrib";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-iAPH5G4hgyzjwbty/OPZr33vcXJWa98Obwc9qxVAV14=";
+    hash = "sha256-2QwmuubCc6193bh/ohlrOP8Pj/ukNNjhX/pOpShLXug=";
   };
 
-  vendorHash = "sha256-AuTXzpOPCssC6VLfsKYCsIYnk/g14SOKLJmej0/Jfic=";
+  vendorHash = "sha256-sZOdLT1cOcImqR18sNNa7hR9zlqYKGK5lQEDoRH/j3Y=";
 
   sourceRoot = "${finalAttrs.src.name}/cmd/telemetrygen";
 
