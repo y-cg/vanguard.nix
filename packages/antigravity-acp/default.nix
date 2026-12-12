@@ -4,7 +4,6 @@
   fetchurl,
   autoPatchelfHook,
   makeWrapper,
-  unzip,
   writeShellScript,
   nushell,
 }:
@@ -28,7 +27,6 @@ stdenv.mkDerivation (finalAttrs: {
 
   nativeBuildInputs = [
     makeWrapper
-    unzip
   ]
   ++ lib.optionals stdenv.hostPlatform.isLinux [
     autoPatchelfHook
@@ -41,7 +39,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   unpackPhase = ''
     runHook preUnpack
-    unzip -q $src
+    tar -xzf $src
     runHook postUnpack
   '';
 
@@ -49,31 +47,28 @@ stdenv.mkDerivation (finalAttrs: {
     runHook preInstall
 
     mkdir -p $out/libexec/antigravity-acp $out/bin
-    install -Dm755 agy_acp_server.par $out/libexec/antigravity-acp/agy_acp_server.par
-    install -Dm755 localharness_external $out/libexec/antigravity-acp/localharness_external
+    install -Dm755 antigravity $out/libexec/antigravity-acp/antigravity
 
-    # ACP Registry (and Zed) invoke `./agy_acp_server.par` with `--uid=` on
-    # Linux so the server does not try to drop privileges to group nobody.
-    makeWrapper $out/libexec/antigravity-acp/agy_acp_server.par $out/bin/agy-acp-server \
-      --set ANTIGRAVITY_HARNESS_PATH $out/libexec/antigravity-acp/localharness_external \
+    # ACP Registry ships the Antigravity CLI; Zed launches it in ACP server mode.
+    makeWrapper $out/libexec/antigravity-acp/antigravity $out/bin/agy-acp-server \
+      --add-flags acp \
+      --add-flags --process-per-session \
       ${lib.optionalString stdenv.hostPlatform.isLinux "--add-flags '--uid='"}
 
-    # Keep the upstream binary name available for editor configs that expect it.
+    # Keep legacy binary names for editor configs that expect them.
     ln -s $out/bin/agy-acp-server $out/bin/agy_acp_server.par
 
     runHook postInstall
   '';
 
-  # Running the PAR under the Nix sandbox trips tcmalloc's NumCPUs check
-  # (`maybe_cpus.has_value()`), so installCheck only asserts layout.
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck
     test -x $out/bin/agy-acp-server
-    test -x $out/libexec/antigravity-acp/agy_acp_server.par
-    test -x $out/libexec/antigravity-acp/localharness_external
+    test -x $out/libexec/antigravity-acp/antigravity
     test -L $out/bin/agy_acp_server.par
-    grep -q ANTIGRAVITY_HARNESS_PATH $out/bin/agy-acp-server
+    grep -q -- " acp " $out/bin/agy-acp-server
+    grep -q -- '--process-per-session' $out/bin/agy-acp-server
     ${lib.optionalString stdenv.hostPlatform.isLinux ''
       grep -q -- "--uid=" $out/bin/agy-acp-server
     ''}
