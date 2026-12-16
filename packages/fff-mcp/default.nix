@@ -11,17 +11,17 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "fff-mcp";
-  version = "0.12.0";
+  version = "0.12.1";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "dmtrKovalenko";
     repo = "fff";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-9cZiUMrk/TdN1DoYmZjfU1QfBzYRSE7IbnokuMuyihU=";
+    hash = "sha256-6vaemVzF/7T2O5q2aZxHT7g9TgHNZdX2vqumYr36/DI=";
   };
 
-  cargoHash = "sha256-ed7/9oUs9qlJPbgMjhGofcjBA3PjPWILbx0u8YUSwbg=";
+  cargoHash = "sha256-aqQ9sTf9loxI8vHNFDUv0um2GzYYcv7qP/cKOV7t53A=";
 
   # Default features use the pure-Rust ripgrep walker. Do not enable `zlob`,
   # which needs a Zig toolchain and would pull extra flake inputs.
