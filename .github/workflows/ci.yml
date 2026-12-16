@@ -102,7 +102,9 @@ jobs:
           ATTIC_CACHE: ${{ secrets.ATTIC_CACHE }}
         run: |
           # mapfile is missing from macOS's bash 3.2. Store paths have no spaces.
-          xargs attic push "central:$ATTIC_CACHE" < "$RUNNER_TEMP/out-paths"
+          if ! xargs attic push "central:$ATTIC_CACHE" < "$RUNNER_TEMP/out-paths"; then
+            echo "::warning::Attic push failed (cache may be missing); build still passed"
+          fi
 
   link:
     name: Link run on pull request

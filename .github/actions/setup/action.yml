@@ -42,4 +42,6 @@ runs:
         : "${ATTIC_CACHE:?attic-cache is required}"
         nix profile install 'nixpkgs#attic-client'
         attic login central "$ATTIC_ENDPOINT" "$ATTIC_TOKEN"
-        attic use "central:$ATTIC_CACHE"
+        if ! attic use "central:$ATTIC_CACHE"; then
+          echo "::warning::Attic cache central:$ATTIC_CACHE is unavailable; continuing without Attic substituter"
+        fi
