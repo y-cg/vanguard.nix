@@ -7,17 +7,17 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "dnsglobe";
-  version = "0.5.1";
+  version = "0.6.0";
   __structuredAttrs = true;
 
   src = fetchFromGitHub {
     owner = "514-labs";
     repo = "dnsglobe";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-3q8jOBE2Ugf3d+CkwHcAXY6QaykMOGEigoHZRIisAjw=";
+    hash = "sha256-G2xfwm+Z9zhPF5YALhuWY1VVK06dpOF2MDfTXnQs13E=";
   };
 
-  cargoHash = "sha256-j05fe6xduRMikT1rgl1m9JcG/5JddL0JW2NHqiwfWzc=";
+  cargoHash = "sha256-pUuAGfDS3k9TLyOsivr03sZ0+K1HAsXoxlbDBHiGQFw=";
 
   passthru.updateScript = nix-update-script { };
 
